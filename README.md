@@ -37,6 +37,8 @@ Name and email are stored only in the off-chain SQLite database, so they can be 
 
 The project is a demo. Use fake data, and note that it runs on a testnet with no real payments.
 
+Every ticket is signed by the organizer's backend wallet, so a ticket proves that the organizer recorded the registration, not that the runner made it. See [docs/data-model.md](docs/data-model.md) for the full data model, the contract functions, and a discussion of this limitation and its alternatives.
+
 ## Project structure
 
 ```
