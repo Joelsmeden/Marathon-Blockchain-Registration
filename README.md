@@ -40,10 +40,40 @@ The project is a demo. Use fake data, and note that it runs on a testnet with no
 ## Project structure
 
 ```
-contracts/    Hardhat project: smart contract, tests, deploy script
-backend/      Express API, SQLite database, ethers.js connection
-frontend/     Start page, registration form and tickets page
+Marathon-Blockchain-Registration/
+├── contracts/                     Hardhat project
+│   ├── contracts/
+│   │   └── TicketRegistry.sol     Smart contract
+│   ├── test/
+│   │   └── TicketRegistry.test.js Unit tests
+│   ├── scripts/
+│   │   └── deploy.js              Deploy script
+│   └── hardhat.config.js
+├── backend/                       Express API
+│   ├── src/
+│   │   ├── server.js              Starts Express
+│   │   ├── routes/
+│   │   │   ├── register.js        POST /api/register
+│   │   │   ├── tickets.js         GET /api/tickets, /api/tickets/:id
+│   │   │   └── registrations.js   DELETE /api/registrations/:id
+│   │   ├── services/
+│   │   │   ├── blockchain.js      ethers.js: write to and read from the contract
+│   │   │   └── database.js        SQLite: save, read, delete
+│   │   ├── validation.js          Checks name and email
+│   │   └── contractAbi.json       Copied from the Hardhat build
+│   ├── data/                      SQLite file (not committed)
+│   └── .env.example
+└── frontend/
+    ├── index.html                 Start page with the register button
+    ├── register.html              Form and confirmation
+    ├── tickets.html               List of saved tickets
+    ├── css/style.css
+    └── js/
+        ├── register.js            Sends the form to the backend
+        └── tickets.js             Fetches and shows tickets
 ```
+
+Empty folders contain a `.gitkeep` file so that Git tracks them until real files are added.
 
 ## Getting started
 
