@@ -1,0 +1,35 @@
+# Dependencies
+node_modules/
+
+# Environment variables (RPC URL, chain ID, private key) - never commit
+.env
+.env.*
+!.env.example
+
+# SQLite database (personal data, stays local)
+backend/data/*
+!backend/data/.gitkeep
+*.db
+*.sqlite
+*.sqlite3
+
+# Hardhat build output
+contracts/artifacts/
+contracts/cache/
+contracts/typechain-types/
+contracts/coverage/
+contracts/coverage.json
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+# Office lock files
+~$*
