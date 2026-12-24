@@ -1,3 +1,4 @@
+import { randomBytes } from 'node:crypto';
 import { Contract, JsonRpcProvider, Wallet } from 'ethers';
 import abi from '../contractAbi.json' with { type: 'json' };
 
@@ -38,6 +39,30 @@ export async function getStatus() {
     contractAddress,
     ticketCount: Number(ticketCount),
     walletIsOwner: owner.toLowerCase() === wallet.address.toLowerCase(),
+  };
+}
+
+export function createRegistrationRef() {
+  return BigInt('0x' + randomBytes(32).toString('hex'));
+}
+
+export async function registerTicket(registrationRef) {
+  const tx = await contract.registerTicket(registrationRef);
+  const receipt = await tx.wait();
+
+  const event = receipt.logs
+    .map((log) => contract.interface.parseLog(log))
+    .find((parsed) => parsed?.name === 'TicketRegistered');
+
+  if (!event) {
+    throw new Error('TicketRegistered event not found in the transaction');
+  }
+
+  return {
+    ticketId: Number(event.args.ticketId),
+    startWave: Number(event.args.startWave),
+    startTime: new Date(Number(event.args.startTime) * 1000).toISOString(),
+    txHash: receipt.hash,
   };
 }
 
