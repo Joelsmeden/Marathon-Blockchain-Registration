@@ -61,7 +61,7 @@ npm run dev
 | Method | Endpoint | Status |
 |---|---|---|
 | GET | `/api/health` | Done (task 2.1) |
-| POST | `/api/register` | Task 2.3 |
+| POST | `/api/register` | Done (task 2.3) |
 | GET | `/api/tickets`, `/api/tickets/:id` | Task 2.4 |
 | DELETE | `/api/registrations/:id` | Task 3.3 |
 
@@ -97,15 +97,63 @@ Checks that the server is running and that it can reach the blockchain and the c
 
 The server log shows the underlying reason.
 
+### POST /api/register
+
+Registers a runner: saves the name and email in the database and creates a ticket on the blockchain.
+
+Request:
+
+```json
+{
+  "name": "Anna Andersson",
+  "email": "anna@example.com"
+}
+```
+
+Spaces around the values are removed and the email is converted to lower case.
+
+`201 Created`:
+
+```json
+{
+  "registrationId": 1,
+  "ticketId": 1,
+  "startWave": 1,
+  "startTime": "2027-05-01T07:00:00.000Z",
+  "txHash": "0xef891fab3fc7e470098cfb12df36d472ecfcd6b8607815d936e4497e353f9c07"
+}
+```
+
+`startTime` is in UTC (07:00 UTC is 09:00 in Sweden in May).
+
+Errors:
+
+| Status | When | Body |
+|---|---|---|
+| `400` | Invalid or missing name or email | `{ "error": "Invalid input", "fields": { "name": "...", "email": "..." } }` (only the fields with problems) |
+| `409` | The email is already registered | `{ "error": "This email is already registered" }` |
+| `502` | The ticket could not be stored on the blockchain | `{ "error": "The ticket could not be stored on the blockchain. Please try again." }` |
+
+After a `502`, the same email can be used again.
+
+Try it with curl:
+
+```bash
+curl -X POST http://localhost:3000/api/register -H "Content-Type: application/json" -d "{\"name\":\"Anna Andersson\",\"email\":\"anna@example.com\"}"
+```
+
 ## Files
 
 ```
 backend/
 ├── src/
 │   ├── server.js            Starts Express: JSON, CORS, routes, 404 and error handling
+│   ├── routes/
+│   │   └── register.js      POST /api/register
 │   ├── services/
-│   │   ├── blockchain.js    ethers.js connection to the contract
-│   │   └── database.js      SQLite: the registrations table, save and read
+│   │   ├── blockchain.js    ethers.js: connection, random reference, registerTicket
+│   │   └── database.js      SQLite: the registrations table, save, read and delete
+│   ├── validation.js        Checks and cleans name and email
 │   └── contractAbi.json     The contract's ABI, copied from the Hardhat build
 ├── data/                    marathon.db is created here on first start (git-ignored)
 ├── .env.example             Template for .env

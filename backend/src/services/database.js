@@ -105,3 +105,8 @@ export async function getRegistrationByEmail(email) {
   const row = await get(`SELECT * FROM registrations WHERE email = ?`, [email]);
   return toRegistration(row);
 }
+
+export async function deleteRegistration(id) {
+  const result = await run(`DELETE FROM registrations WHERE id = ?`, [id]);
+  return result.changes > 0;
+}
