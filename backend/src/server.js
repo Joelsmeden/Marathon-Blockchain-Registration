@@ -1,0 +1,42 @@
+import express from 'express';
+import cors from 'cors';
+import { getStatus } from './services/blockchain.js';
+
+const app = express();
+const PORT = process.env.PORT || 3000;
+
+app.use(cors());
+app.use(express.json());
+
+app.get('/api/health', async (req, res) => {
+  try {
+    const blockchain = await getStatus();
+    res.json({ status: 'ok', blockchain });
+  } catch (err) {
+    console.error('Health check failed:', err.shortMessage || err.message);
+    res.status(503).json({
+      status: 'error',
+      error: 'The blockchain or the contract cannot be reached',
+    });
+  }
+});
+
+app.use((req, res) => {
+  res.status(404).json({ error: 'Not found' });
+});
+
+app.use((err, req, res, next) => {
+  const status = err.status || 500;
+
+  if (status === 500) {
+    console.error(err);
+  }
+
+  res.status(status).json({
+    error: status === 500 ? 'Internal server error' : err.message,
+  });
+});
+
+app.listen(PORT, () => {
+  console.log(`Server running on http://localhost:${PORT}`);
+});
