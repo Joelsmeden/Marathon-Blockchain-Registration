@@ -1,6 +1,7 @@
 import express from 'express';
 import cors from 'cors';
 import { getStatus } from './services/blockchain.js';
+import { initDatabase } from './services/database.js';
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -36,6 +37,8 @@ app.use((err, req, res, next) => {
     error: status === 500 ? 'Internal server error' : err.message,
   });
 });
+
+await initDatabase();
 
 app.listen(PORT, () => {
   console.log(`Server running on http://localhost:${PORT}`);
