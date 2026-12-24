@@ -1,6 +1,6 @@
 # Backend
 
-Express API for the marathon registration dApp. It connects to the `TicketRegistry` smart contract through ethers.js, signs transactions with the organizer's wallet and (from task 2.2) stores registrations in SQLite.
+Express API for the marathon registration dApp. It connects to the `TicketRegistry` smart contract through ethers.js, signs transactions with the organizer's wallet and stores registrations in SQLite.
 
 ## Run it locally
 
@@ -52,6 +52,7 @@ npm run dev
 | `PRIVATE_KEY` | The organizer's wallet, which signs every transaction | Account #0 from `npx hardhat node` |
 | `CONTRACT_ADDRESS` | The deployed `TicketRegistry` contract | Printed by the deploy command |
 | `PORT` | The port the server listens on | `3000` |
+| `DB_PATH` | Optional. Where the SQLite file is stored | Default: `backend/data/marathon.db` |
 
 `.env` is git-ignored. Never commit it or share a private key that controls real funds. The Hardhat test accounts' keys are publicly known.
 
@@ -103,9 +104,10 @@ backend/
 ├── src/
 │   ├── server.js            Starts Express: JSON, CORS, routes, 404 and error handling
 │   ├── services/
-│   │   └── blockchain.js    ethers.js connection to the contract
+│   │   ├── blockchain.js    ethers.js connection to the contract
+│   │   └── database.js      SQLite: the registrations table, save and read
 │   └── contractAbi.json     The contract's ABI, copied from the Hardhat build
-├── data/                    SQLite database (task 2.2, git-ignored)
+├── data/                    marathon.db is created here on first start (git-ignored)
 ├── .env.example             Template for .env
 └── package.json
 ```
@@ -121,6 +123,9 @@ node -e "const fs=require('fs');const a=JSON.parse(fs.readFileSync('contracts/ar
 
 Then redeploy the contract and update `CONTRACT_ADDRESS`.
 
+### Resetting the database
+
+Stop the server and delete `backend/data/marathon.db`. A new, empty database is created the next time the server starts. Do this after restarting the local Hardhat node, so the database does not point to tickets that no longer exist.
 
 ## More
 
