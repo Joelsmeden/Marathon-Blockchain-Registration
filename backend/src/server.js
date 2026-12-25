@@ -1,3 +1,4 @@
+import path from 'node:path';
 import express from 'express';
 import cors from 'cors';
 import { getStatus } from './services/blockchain.js';
@@ -7,9 +8,11 @@ import ticketsRouter from './routes/tickets.js';
 
 const app = express();
 const PORT = process.env.PORT || 3000;
+const FRONTEND_DIR = path.join(import.meta.dirname, '..', '..', 'frontend');
 
 app.use(cors());
 app.use(express.json());
+app.use(express.static(FRONTEND_DIR));
 
 app.get('/api/health', async (req, res) => {
   try {
