@@ -79,10 +79,34 @@
             <p id="email-error" class="field-error" aria-live="polite"></p>
           </div>
 
-          <button class="button button-primary" type="submit">Register</button>
+          <button id="submit-button" class="button button-primary" type="submit">
+            Register
+          </button>
         </form>
 
         <div id="form-message" class="message" role="status" hidden></div>
+
+        <div id="ticket" class="ticket" hidden>
+          <p class="ticket-heading">Your ticket</p>
+          <dl class="ticket-details">
+            <div>
+              <dt>Ticket ID</dt>
+              <dd id="ticket-id"></dd>
+            </div>
+            <div>
+              <dt>Start wave</dt>
+              <dd id="ticket-wave"></dd>
+            </div>
+            <div>
+              <dt>Start time</dt>
+              <dd id="ticket-time"></dd>
+            </div>
+            <div class="ticket-full-row">
+              <dt>Transaction</dt>
+              <dd id="ticket-tx" class="ticket-hash"></dd>
+            </div>
+          </dl>
+        </div>
       </section>
 
       <p class="notice">
