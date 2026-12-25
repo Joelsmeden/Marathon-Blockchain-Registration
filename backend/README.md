@@ -62,7 +62,7 @@ npm run dev
 |---|---|---|
 | GET | `/api/health` | Done (task 2.1) |
 | POST | `/api/register` | Done (task 2.3) |
-| GET | `/api/tickets`, `/api/tickets/:id` | Task 2.4 |
+| GET | `/api/tickets`, `/api/tickets/:id` | Done (task 2.4) |
 | DELETE | `/api/registrations/:id` | Task 3.3 |
 
 ### GET /api/health
@@ -142,6 +142,41 @@ Try it with curl:
 curl -X POST http://localhost:3000/api/register -H "Content-Type: application/json" -d "{\"name\":\"Anna Andersson\",\"email\":\"anna@example.com\"}"
 ```
 
+### GET /api/tickets
+
+Lists every ticket, read directly from the blockchain. No personal data is included.
+
+`200 OK`:
+
+```json
+{
+  "count": 1,
+  "tickets": [
+    {
+      "ticketId": 1,
+      "registrationRef": "0xa1f900631096d4686856b0ae711fe35fa3423bf969aa6579e2843993f911fd74",
+      "recordedBy": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
+      "timestamp": "2026-12-25T19:57:11.000Z",
+      "startWave": 1,
+      "startTime": "2027-05-01T07:00:00.000Z"
+    }
+  ]
+}
+```
+
+All times are in UTC.
+
+### GET /api/tickets/:id
+
+Returns one ticket, in the same format as one item in the list above.
+
+| Status | When | Body |
+|---|---|---|
+| `200` | The ticket exists | The ticket |
+| `400` | The ID is not a positive whole number | `{ "error": "Ticket ID must be a positive whole number" }` |
+| `404` | No ticket with that ID | `{ "error": "Ticket not found" }` |
+| `502` | The blockchain cannot be reached (both endpoints) | `{ "error": "The tickets could not be read from the blockchain. Please try again." }` |
+
 ## Files
 
 ```
@@ -149,9 +184,10 @@ backend/
 ├── src/
 │   ├── server.js            Starts Express: JSON, CORS, routes, 404 and error handling
 │   ├── routes/
-│   │   └── register.js      POST /api/register
+│   │   ├── register.js      POST /api/register
+│   │   └── tickets.js       GET /api/tickets, GET /api/tickets/:id
 │   ├── services/
-│   │   ├── blockchain.js    ethers.js: connection, random reference, registerTicket
+│   │   ├── blockchain.js    ethers.js: connection, registering and reading tickets
 │   │   └── database.js      SQLite: the registrations table, save, read and delete
 │   ├── validation.js        Checks and cleans name and email
 │   └── contractAbi.json     The contract's ABI, copied from the Hardhat build
