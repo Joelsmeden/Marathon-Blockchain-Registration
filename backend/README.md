@@ -43,6 +43,8 @@ npm run dev
 
 **Check that it works:** open http://localhost:3000/api/health. It should show the block number, the ticket count and `"walletIsOwner": true`.
 
+**Open the frontend:** http://localhost:3000 shows the start page. The backend serves the files in `frontend/`, so the website and the API run at the same address.
+
 ## Environment variables
 
 | Variable | Description | Local Hardhat value |

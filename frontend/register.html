@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Register | Marathon 2027</title>
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="site-title" href="index.html">Marathon 2027</a>
+    </header>
+
+    <main class="page">
+      <a class="back-link" href="index.html">&larr; Back</a>
+
+      <section class="card">
+        <p class="eyebrow">1 May 2027</p>
+        <h1>Register</h1>
+        <p class="lead">Fill in your name and email to get your ticket.</p>
+
+        <form id="registration-form" novalidate>
+          <fieldset class="field race-choice">
+            <legend>Race</legend>
+            <div class="race-options">
+              <label class="race-option">
+                <input type="radio" name="race" value="full" checked />
+                <span>
+                  <span class="race-option-title">Full marathon</span>
+                  <span class="race-option-detail">42.2 km</span>
+                </span>
+              </label>
+
+              <label class="race-option race-option-disabled">
+                <input
+                  type="radio"
+                  name="race"
+                  value="half"
+                  disabled
+                  aria-describedby="half-marathon-form-notice"
+                />
+                <span>
+                  <span class="race-option-title">Half marathon</span>
+                  <span class="race-option-detail">21.1 km</span>
+                  <span id="half-marathon-form-notice" class="coming-soon">
+                    Coming 2028
+                  </span>
+                </span>
+              </label>
+            </div>
+          </fieldset>
+
+          <div class="field">
+            <label for="name">Name</label>
+            <input
+              id="name"
+              name="name"
+              type="text"
+              autocomplete="name"
+              minlength="2"
+              maxlength="100"
+              required
+              aria-describedby="name-error"
+            />
+            <p id="name-error" class="field-error" aria-live="polite"></p>
+          </div>
+
+          <div class="field">
+            <label for="email">Email</label>
+            <input
+              id="email"
+              name="email"
+              type="email"
+              autocomplete="email"
+              maxlength="254"
+              required
+              aria-describedby="email-error"
+            />
+            <p id="email-error" class="field-error" aria-live="polite"></p>
+          </div>
+
+          <button class="button button-primary" type="submit">Register</button>
+        </form>
+
+        <div id="form-message" class="message" role="status" hidden></div>
+      </section>
+
+      <p class="notice">
+        This is a demo running on a test network. Please use fake data.
+      </p>
+    </main>
+
+    <script src="js/register.js"></script>
+  </body>
+</html>
