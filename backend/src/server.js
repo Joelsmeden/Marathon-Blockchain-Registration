@@ -3,6 +3,7 @@ import cors from 'cors';
 import { getStatus } from './services/blockchain.js';
 import { initDatabase } from './services/database.js';
 import registerRouter from './routes/register.js';
+import ticketsRouter from './routes/tickets.js';
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -24,6 +25,7 @@ app.get('/api/health', async (req, res) => {
 });
 
 app.use('/api/register', registerRouter);
+app.use('/api/tickets', ticketsRouter);
 
 app.use((req, res) => {
   res.status(404).json({ error: 'Not found' });
