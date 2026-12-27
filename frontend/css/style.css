@@ -14,6 +14,11 @@
   --color-success-bg: #eef7f0;
   --color-info-bg: #f4f4f4;
   --radius: 4px;
+  --page-width: 40rem;
+}
+
+.page-wide {
+  --page-width: 60rem;
 }
 
 *,
@@ -42,10 +47,16 @@ body {
   border-bottom: 4px solid var(--color-red);
 }
 
-.site-title {
-  display: block;
-  max-width: 40rem;
+.site-header-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  max-width: var(--page-width);
   margin: 0 auto;
+}
+
+.site-title {
   font-size: 1.125rem;
   font-weight: 800;
   letter-spacing: 0.08em;
@@ -54,8 +65,22 @@ body {
   text-transform: uppercase;
 }
 
+.site-nav-link {
+  font-weight: 600;
+  color: #ffffff;
+  text-decoration: none;
+}
+
+.site-nav-link:hover,
+.site-nav-link[aria-current='page'] {
+  text-decoration: underline;
+  text-decoration-color: var(--color-red);
+  text-decoration-thickness: 3px;
+  text-underline-offset: 6px;
+}
+
 .page {
-  max-width: 40rem;
+  max-width: var(--page-width);
   margin: 0 auto;
   padding: 3rem 1rem;
 }
@@ -164,12 +189,14 @@ h1 {
 .button:focus-visible,
 input:focus-visible,
 .back-link:focus-visible,
-.site-title:focus-visible {
+.site-title:focus-visible,
+.site-nav-link:focus-visible {
   outline: 3px solid var(--color-focus);
   outline-offset: 3px;
 }
 
-.site-title:focus-visible {
+.site-title:focus-visible,
+.site-nav-link:focus-visible {
   outline-color: #ffffff;
 }
 
@@ -293,6 +320,166 @@ input[aria-invalid='true'] {
   color: var(--color-error);
   background: var(--color-error-bg);
   border-left-color: var(--color-red);
+}
+
+.button:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+.button-primary:disabled:hover {
+  background: var(--color-red);
+}
+
+.ticket {
+  margin-top: 1rem;
+  padding: 1.25rem;
+  border: 2px dashed var(--color-black);
+  border-radius: var(--radius);
+}
+
+.ticket-heading {
+  margin: 0 0 1rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-red);
+}
+
+.ticket-details {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+  gap: 1rem;
+  margin: 0;
+}
+
+.ticket-full-row {
+  grid-column: 1 / -1;
+}
+
+.ticket-details dt {
+  font-size: 0.875rem;
+  color: var(--color-muted);
+}
+
+.ticket-details dd {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.ticket-details .ticket-hash {
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 0.8125rem;
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}
+
+.button-small {
+  width: auto;
+  padding: 0.5rem 1.25rem;
+}
+
+.page-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.page-heading .lead {
+  margin-bottom: 1.5rem;
+}
+
+.section-title {
+  margin: 0 0 1rem;
+  font-size: 1.25rem;
+}
+
+.wave-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+  gap: 0.75rem;
+  margin: 0 0 2rem;
+  padding: 0;
+  list-style: none;
+}
+
+.wave-card {
+  padding: 1rem;
+  border: 1px solid var(--color-border);
+  border-top: 4px solid var(--color-red);
+  border-radius: var(--radius);
+}
+
+.wave-title {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-red);
+}
+
+.wave-time {
+  display: block;
+  font-size: 1.5rem;
+  font-weight: 800;
+}
+
+.wave-runners {
+  display: block;
+  font-size: 0.875rem;
+  color: var(--color-muted);
+}
+
+.table-wrapper {
+  overflow-x: auto;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.tickets-table {
+  width: 100%;
+  border-collapse: collapse;
+  white-space: nowrap;
+}
+
+.tickets-table th,
+.tickets-table td {
+  padding: 0.75rem 1rem;
+  text-align: left;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.tickets-table th {
+  font-size: 0.875rem;
+  color: #ffffff;
+  background: var(--color-black);
+}
+
+.tickets-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.tickets-table tbody tr:nth-child(even) {
+  background: var(--color-info-bg);
+}
+
+.ticket-ref {
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 0.875rem;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
 }
 
 .back-link {
