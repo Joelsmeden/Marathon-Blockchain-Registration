@@ -75,6 +75,18 @@ export async function initDatabase() {
   `);
 }
 
+export function closeDatabase() {
+  return new Promise((resolve, reject) => {
+    db.close((err) => {
+      if (err) {
+        reject(err);
+      } else {
+        resolve();
+      }
+    });
+  });
+}
+
 export async function createRegistration({ name, email, registrationRef }) {
   const result = await run(
     `INSERT INTO registrations (registration_ref, name, email, created_at)

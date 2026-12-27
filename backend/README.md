@@ -65,7 +65,7 @@ npm run dev
 | GET | `/api/health` | Done (task 2.1) |
 | POST | `/api/register` | Done (task 2.3) |
 | GET | `/api/tickets`, `/api/tickets/:id` | Done (task 2.4) |
-| DELETE | `/api/registrations/:id` | Task 3.3 |
+| DELETE | `/api/registrations/:id` | Done (task 3.3) |
 
 ### GET /api/health
 
@@ -179,6 +179,32 @@ Returns one ticket, in the same format as one item in the list above.
 | `404` | No ticket with that ID | `{ "error": "Ticket not found" }` |
 | `502` | The blockchain cannot be reached (both endpoints) | `{ "error": "The tickets could not be read from the blockchain. Please try again." }` |
 
+### DELETE /api/registrations/:id
+
+Erases a registration (GDPR): the name and email are deleted from the database. The ticket stays on the blockchain, but nothing links it to a person anymore. `:id` is the `registrationId` returned by `POST /api/register`, not the ticket ID.
+
+| Status | When | Body |
+|---|---|---|
+| `204` | The registration was deleted | No body |
+| `400` | The ID is not a positive whole number | `{ "error": "Registration ID must be a positive whole number" }` |
+| `404` | No registration with that ID, or it was already deleted | `{ "error": "Registration not found" }` |
+
+There is no authentication, so anyone who can reach the API can delete a registration. That's fine for the demo, but a real system would need a login.
+
+Try it with curl:
+
+```bash
+curl -i -X DELETE http://localhost:3000/api/registrations/1
+```
+
+## Tests
+
+```bash
+npm test
+```
+
+Runs the tests in `test/` with Node's built-in test runner. They use a temporary database, so they need neither `.env` nor the blockchain, and the real `marathon.db` is not touched.
+
 ## Files
 
 ```
@@ -187,12 +213,15 @@ backend/
 │   ├── server.js            Starts Express: JSON, CORS, routes, 404 and error handling
 │   ├── routes/
 │   │   ├── register.js      POST /api/register
-│   │   └── tickets.js       GET /api/tickets, GET /api/tickets/:id
+│   │   ├── tickets.js       GET /api/tickets, GET /api/tickets/:id
+│   │   └── registrations.js DELETE /api/registrations/:id
 │   ├── services/
 │   │   ├── blockchain.js    ethers.js: connection, registering and reading tickets
 │   │   └── database.js      SQLite: the registrations table, save, read and delete
 │   ├── validation.js        Checks and cleans name and email
 │   └── contractAbi.json     The contract's ABI, copied from the Hardhat build
+├── test/
+│   └── registrations.test.js Tests for DELETE /api/registrations/:id
 ├── data/                    marathon.db is created here on first start (git-ignored)
 ├── .env.example             Template for .env
 └── package.json
