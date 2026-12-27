@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tickets | Marathon 2027</title>
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body class="page-wide">
+    <header class="site-header">
+      <div class="site-header-inner">
+        <a class="site-title" href="index.html">Marathon 2027</a>
+        <nav aria-label="Main">
+          <a class="site-nav-link" href="tickets.html" aria-current="page">
+            Tickets
+          </a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="page">
+      <div class="page-heading">
+        <div>
+          <p class="eyebrow">Organizer view</p>
+          <h1>Tickets</h1>
+          <p class="lead">
+            All tickets stored on the blockchain, sorted by start wave. No
+            personal data is shown.
+          </p>
+        </div>
+        <button
+          id="refresh-button"
+          class="button button-dark button-small"
+          type="button"
+        >
+          Refresh
+        </button>
+      </div>
+
+      <div id="tickets-status" class="message" role="status" hidden></div>
+
+      <div id="tickets-content" hidden>
+        <h2 id="tickets-count" class="section-title"></h2>
+        <ul id="wave-summary" class="wave-summary"></ul>
+
+        <div class="table-wrapper">
+          <table class="tickets-table">
+            <caption class="visually-hidden">
+              Registered tickets
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Ticket ID</th>
+                <th scope="col">Reference</th>
+                <th scope="col">Registered</th>
+                <th scope="col">Wave</th>
+                <th scope="col">Start time</th>
+              </tr>
+            </thead>
+            <tbody id="tickets-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <p class="notice">
+        This is a demo running on a test network. Please use fake data.
+      </p>
+    </main>
+
+    <script src="js/tickets.js"></script>
+  </body>
+</html>
