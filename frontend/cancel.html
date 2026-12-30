@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Cancel registration | Marathon 2027</title>
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="site-header-inner">
+        <a class="site-title" href="index.html">Marathon 2027</a>
+        <nav aria-label="Main">
+          <a class="site-nav-link" href="tickets.html">Tickets</a>
+          <a class="site-nav-link" href="cancel.html" aria-current="page">
+            Cancel registration
+          </a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="page">
+      <a class="back-link" href="index.html">&larr; Back</a>
+
+      <section class="card">
+        <p class="eyebrow">Marathon 2027</p>
+        <h1>Cancel registration</h1>
+        <p class="lead">
+          Enter the email you registered with. Your name and email are deleted
+          from our database. The anonymous ticket stays on the blockchain.
+        </p>
+
+        <form id="cancel-form" novalidate>
+          <div class="field">
+            <label for="email">Email</label>
+            <input
+              id="email"
+              name="email"
+              type="email"
+              autocomplete="email"
+              maxlength="254"
+              required
+              aria-describedby="email-error"
+            />
+            <p id="email-error" class="field-error" aria-live="polite"></p>
+          </div>
+
+          <button id="submit-button" class="button button-primary" type="submit">
+            Delete my registration
+          </button>
+        </form>
+
+        <div id="form-message" class="message" role="status" hidden></div>
+      </section>
+
+      <p class="notice">
+        This is a demo running on a test network. Please use fake data.
+      </p>
+    </main>
+
+    <script src="js/cancel.js"></script>
+  </body>
+</html>

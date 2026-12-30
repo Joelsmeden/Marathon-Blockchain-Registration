@@ -31,24 +31,85 @@ async function addRegistration(name, email) {
   return id;
 }
 
-describe('DELETE /api/registrations/:id', () => {
-  before(async () => {
-    await database.initDatabase();
+function deleteByEmailRequest(body) {
+  return fetch(`${baseUrl}/api/registrations`, {
+    method: 'DELETE',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+}
 
-    const app = express();
-    app.use('/api/registrations', registrationsRouter);
+before(async () => {
+  await database.initDatabase();
 
-    await new Promise((resolve) => {
-      server = app.listen(0, resolve);
+  const app = express();
+  app.use(express.json());
+  app.use('/api/registrations', registrationsRouter);
+
+  await new Promise((resolve) => {
+    server = app.listen(0, resolve);
+  });
+  baseUrl = `http://127.0.0.1:${server.address().port}`;
+});
+
+after(async () => {
+  await new Promise((resolve) => server.close(resolve));
+  await database.closeDatabase();
+  fs.rmSync(tempDir, { recursive: true, force: true });
+});
+
+describe('DELETE /api/registrations', () => {
+  it('erases the row for the email and keeps the others', async () => {
+    await addRegistration('Erik Ek', 'erik@example.com');
+    const fridaId = await addRegistration('Frida Falk', 'frida@example.com');
+
+    const response = await deleteByEmailRequest({ email: 'erik@example.com' });
+
+    assert.equal(response.status, 204);
+    assert.equal(
+      await database.getRegistrationByEmail('erik@example.com'),
+      null,
+    );
+    assert.equal((await database.getRegistration(fridaId)).name, 'Frida Falk');
+  });
+
+  it('matches the email regardless of case and spaces', async () => {
+    await addRegistration('Gustav Gran', 'gustav@example.com');
+
+    const response = await deleteByEmailRequest({
+      email: '  Gustav@Example.COM ',
     });
-    baseUrl = `http://127.0.0.1:${server.address().port}`;
+
+    assert.equal(response.status, 204);
+    assert.equal(
+      await database.getRegistrationByEmail('gustav@example.com'),
+      null,
+    );
   });
 
-  after(async () => {
-    await new Promise((resolve) => server.close(resolve));
-    await database.closeDatabase();
-    fs.rmSync(tempDir, { recursive: true, force: true });
+  it('answers 404 when no registration has the email', async () => {
+    const response = await deleteByEmailRequest({
+      email: 'nobody@example.com',
+    });
+
+    assert.equal(response.status, 404);
+    assert.deepEqual(await response.json(), {
+      error: 'No registration found for this email',
+    });
   });
+
+  it('answers 400 for a missing or invalid email', async () => {
+    for (const body of [{}, { email: '' }, { email: 'not-an-email' }, { email: 42 }]) {
+      const response = await deleteByEmailRequest(body);
+      assert.equal(response.status, 400, JSON.stringify(body));
+      const result = await response.json();
+      assert.equal(result.error, 'Invalid input');
+      assert.ok(result.fields.email);
+    }
+  });
+});
+
+describe('DELETE /api/registrations/:id', () => {
 
   it('erases the row and keeps the other registrations', async () => {
     const annaId = await addRegistration('Anna Andersson', 'anna@example.com');

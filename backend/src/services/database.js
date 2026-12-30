@@ -122,3 +122,10 @@ export async function deleteRegistration(id) {
   const result = await run(`DELETE FROM registrations WHERE id = ?`, [id]);
   return result.changes > 0;
 }
+
+export async function deleteRegistrationByEmail(email) {
+  const result = await run(`DELETE FROM registrations WHERE email = ?`, [
+    email,
+  ]);
+  return result.changes > 0;
+}
