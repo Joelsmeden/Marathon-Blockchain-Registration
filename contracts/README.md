@@ -1,57 +1,64 @@
-# Sample Hardhat 3 Project (`mocha` and `ethers`)
+# Contracts
 
-This project showcases a Hardhat 3 project using `mocha` for tests and the `ethers` library for Ethereum interactions.
+Hardhat 3 project with the `TicketRegistry` smart contract. The contract stores marathon tickets and assigns each runner a start wave. It holds no personal data: each ticket is linked to a registration only through a random reference that the backend keeps in its database.
 
-To learn more about Hardhat 3, please visit the [Getting Started guide](https://hardhat.org/docs/getting-started#getting-started-with-hardhat-3). To share your feedback, join our [Hardhat 3](https://hardhat.org/hardhat3-telegram-group) Telegram group or [open an issue](https://github.com/NomicFoundation/hardhat/issues/new) in our GitHub issue tracker.
+## The contract
 
-## Project Overview
+`contracts/TicketRegistry.sol`
 
-This example project includes:
+| Function | Who can call it | What it does |
+|---|---|---|
+| `registerTicket(registrationRef)` | Only the owner (the backend wallet) | Creates a ticket, assigns the start wave and emits `TicketRegistered` |
+| `getTicket(ticketId)` | Anyone | Returns one ticket. Reverts with `TicketNotFound` if it does not exist. |
+| `getTicketCount()` | Anyone | Returns the number of tickets. IDs run from 1 to this number. |
 
-- A simple Hardhat configuration file.
-- Foundry-compatible Solidity unit tests.
-- TypeScript integration tests using `mocha` and ethers.js
-- Examples demonstrating how to connect to different types of networks, including locally simulating OP mainnet.
+Start waves are assigned in registration order: `startWave = (ticketId - 1) / runnersPerWave + 1`. The wave settings are set when the contract is deployed and can never be changed.
 
-## Usage
+Custom errors: `NotOwner`, `EmptyReference`, `ReferenceAlreadyRegistered`, `TicketNotFound`, `InvalidWaveSettings`.
 
-### Running Tests
+The full data model is in [docs/data-model.md](../docs/data-model.md).
 
-To run all the tests in the project, execute the following command:
+## Install and test
 
-```shell
+```bash
+npm install
 npx hardhat test
 ```
 
-You can also selectively run the Solidity or `mocha` tests:
+The tests in `test/TicketRegistry.ts` cover deployment, registering tickets, every custom error, the wave boundaries and reading tickets.
 
-```shell
-npx hardhat test solidity
-npx hardhat test mocha
+## Deploy locally
+
+Start a local node and keep it running:
+
+```bash
+npx hardhat node
 ```
 
-### Make a deployment to Sepolia
+In a second terminal, deploy:
 
-This project includes an example Ignition module to deploy the contract. You can deploy this module to a locally simulated chain or to Sepolia.
-
-To run the deployment to a local chain:
-
-```shell
-npx hardhat ignition deploy ignition/modules/Counter.ts
+```bash
+npx hardhat ignition deploy ignition/modules/TicketRegistry.ts --network localhost
 ```
 
-To run the deployment to Sepolia, you need an account with funds to send the transaction. The provided Hardhat configuration includes a Configuration Variable called `SEPOLIA_PRIVATE_KEY`, which you can use to set the private key of the account you want to use.
+The deployer, Account #0 of the node, becomes the owner. The first deployment on a fresh node is at `0x5FbDB2315678afecb367f032d93F642f64180aa3`.
 
-You can set the `SEPOLIA_PRIVATE_KEY` variable using the `hardhat-keystore` plugin or by setting it as an environment variable.
+The local node keeps everything in memory. After restarting it, deploy again with `--reset` added, because Ignition otherwise reuses its record of the old deployment.
 
-To set the `SEPOLIA_PRIVATE_KEY` config variable using `hardhat-keystore`:
+## Wave settings
 
-```shell
-npx hardhat keystore set SEPOLIA_PRIVATE_KEY
-```
+The deployment module `ignition/modules/TicketRegistry.ts` has these default parameters:
 
-After setting the variable, you can run the deployment with the Sepolia network:
+| Parameter | Default | Meaning |
+|---|---|---|
+| `raceStartTime` | `1809154800` | 1 May 2027, 09:00 Swedish time (Unix time in seconds) |
+| `runnersPerWave` | `500` | Tickets per wave |
+| `minutesBetweenWaves` | `15` | Minutes between wave starts |
 
-```shell
-npx hardhat ignition deploy --network sepolia ignition/modules/Counter.ts
-```
+## After changing the contract
+
+Copy the new ABI to the backend, as described in [backend/README.md](../backend/README.md#updating-the-abi), then redeploy and update `CONTRACT_ADDRESS` in `backend/.env`.
+
+## Testnet
+
+`hardhat.config.ts` includes a `sepolia` network that reads `SEPOLIA_RPC_URL` and `SEPOLIA_PRIVATE_KEY` from Hardhat's configuration variables. The project runs locally, so it has not been deployed there.

@@ -60,12 +60,13 @@ npm run dev
 
 ## API
 
-| Method | Endpoint | Status |
+| Method | Endpoint | Description |
 |---|---|---|
-| GET | `/api/health` | Done (task 2.1) |
-| POST | `/api/register` | Done (task 2.3) |
-| GET | `/api/tickets`, `/api/tickets/:id` | Done (task 2.4) |
-| DELETE | `/api/registrations/:id` | Done (task 3.3) |
+| GET | `/api/health` | Check the connection to the blockchain and the contract |
+| POST | `/api/register` | Register a runner and store a ticket on the blockchain |
+| GET | `/api/tickets`, `/api/tickets/:id` | Read tickets from the blockchain |
+| DELETE | `/api/registrations` | Delete a registration by email |
+| DELETE | `/api/registrations/:id` | Delete a registration by its ID |
 
 ### GET /api/health
 
@@ -179,6 +180,32 @@ Returns one ticket, in the same format as one item in the list above.
 | `404` | No ticket with that ID | `{ "error": "Ticket not found" }` |
 | `502` | The blockchain cannot be reached (both endpoints) | `{ "error": "The tickets could not be read from the blockchain. Please try again." }` |
 
+### DELETE /api/registrations
+
+Erases the registration that has the given email. This is what the cancel page uses, since a runner knows their email but not their registration ID. The email is matched regardless of case and surrounding spaces.
+
+Request:
+
+```json
+{
+  "email": "anna@example.com"
+}
+```
+
+| Status | When | Body |
+|---|---|---|
+| `204` | The registration was deleted | No body |
+| `400` | The email is missing or invalid | `{ "error": "Invalid input", "fields": { "email": "..." } }` |
+| `404` | No registration has that email | `{ "error": "No registration found for this email" }` |
+
+After the erasure, the email can be registered again.
+
+Try it with curl:
+
+```bash
+curl -i -X DELETE http://localhost:3000/api/registrations -H "Content-Type: application/json" -d "{\"email\":\"anna@example.com\"}"
+```
+
 ### DELETE /api/registrations/:id
 
 Erases a registration (GDPR): the name and email are deleted from the database. The ticket stays on the blockchain, but nothing links it to a person anymore. `:id` is the `registrationId` returned by `POST /api/register`, not the ticket ID.
@@ -214,14 +241,14 @@ backend/
 │   ├── routes/
 │   │   ├── register.js      POST /api/register
 │   │   ├── tickets.js       GET /api/tickets, GET /api/tickets/:id
-│   │   └── registrations.js DELETE /api/registrations/:id
+│   │   └── registrations.js DELETE /api/registrations, /api/registrations/:id
 │   ├── services/
 │   │   ├── blockchain.js    ethers.js: connection, registering and reading tickets
 │   │   └── database.js      SQLite: the registrations table, save, read and delete
 │   ├── validation.js        Checks and cleans name and email
 │   └── contractAbi.json     The contract's ABI, copied from the Hardhat build
 ├── test/
-│   └── registrations.test.js Tests for DELETE /api/registrations/:id
+│   └── registrations.test.js Tests for both DELETE endpoints
 ├── data/                    marathon.db is created here on first start (git-ignored)
 ├── .env.example             Template for .env
 └── package.json
